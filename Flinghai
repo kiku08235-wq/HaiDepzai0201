@@ -1,0 +1,105 @@
+-- Haidz Fling GUI v3 - Có Teleport & Fling
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local HRP = Char:WaitForChild("HumanoidRootPart")
+
+-- Xóa GUI cũ nếu có
+pcall(function() LocalPlayer.PlayerGui:FindFirstChild("HaidzFlingGui"):Destroy() end)
+
+-- Tạo GUI
+local gui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+gui.Name = "HaidzFlingGui"
+gui.ResetOnSpawn = false
+
+-- Khung chính
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 300, 0, 180)
+frame.Position = UDim2.new(0.5, -150, 0.5, -90)
+frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+-- Tiêu đề
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+title.Text = "Haidz Fling"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 22
+
+-- Ô nhập tên
+local textBox = Instance.new("TextBox", frame)
+textBox.PlaceholderText = "Nhập tên người chơi..."
+textBox.Size = UDim2.new(0.9, 0, 0, 40)
+textBox.Position = UDim2.new(0.05, 0, 0.35, 0)
+textBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textBox.Font = Enum.Font.SourceSans
+textBox.TextSize = 18
+textBox.ClearTextOnFocus = false
+
+-- Nút FLING
+local flingBtn = Instance.new("TextButton", frame)
+flingBtn.Size = UDim2.new(0.9, 0, 0, 40)
+flingBtn.Position = UDim2.new(0.05, 0, 0.7, 0)
+flingBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+flingBtn.Text = "FLING"
+flingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+flingBtn.Font = Enum.Font.SourceSansBold
+flingBtn.TextSize = 20
+
+-- Nút ẩn/hiện
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size = UDim2.new(0, 100, 0, 30)
+toggleBtn.Position = UDim2.new(0, 10, 0, 10)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+toggleBtn.Text = "Ẩn Haidz"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.SourceSansBold
+toggleBtn.TextSize = 18
+toggleBtn.Active = true
+toggleBtn.Draggable = true
+
+-- Fling Function with TP
+local function flingTarget(targetName)
+	local target = Players:FindFirstChild(targetName)
+	if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+		local targetHRP = target.Character.HumanoidRootPart
+
+		-- Teleport tới gần người chơi
+		HRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, 3)
+
+		wait(0.1) -- đợi dịch chuyển xong
+
+		-- Tạo lực đẩy cực mạnh
+		local bv = Instance.new("BodyVelocity")
+		bv.Velocity = (targetHRP.Position - HRP.Position).Unit * 999999
+		bv.MaxForce = Vector3.new(1,1,1) * math.huge
+		bv.P = math.huge
+		bv.Parent = HRP
+
+		wait(0.2)
+		bv:Destroy()
+	else
+		warn("Không tìm thấy người chơi: " .. targetName)
+	end
+end
+
+-- Sự kiện bấm nút FLING
+flingBtn.MouseButton1Click:Connect(function()
+	local name = textBox.Text
+	if name and name ~= "" then
+		flingTarget(name)
+	end
+end)
+
+-- Ẩn / Hiện menu
+toggleBtn.MouseButton1Click:Connect(function()
+	frame.Visible = not frame.Visible
+	toggleBtn.Text = frame.Visible and "Ẩn Haidz" or "Hiện Haidz"
+end)
